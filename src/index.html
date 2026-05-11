@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>周历任务管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <h1>📋 周历任务管理</h1>
+      <span class="week-info" id="weekInfo"></span>
+    </div>
+    <div class="header-right">
+      <div class="nav-arrows">
+        <button class="btn btn-icon" id="prevWeek">◀</button>
+        <button class="btn" id="thisWeek">本周</button>
+        <button class="btn btn-icon" id="nextWeek">▶</button>
+      </div>
+      <button class="btn" id="settingsBtn">⚙️ 设置</button>
+      <button class="btn" id="themeBtn">🌙</button>
+    </div>
+  </div>
+
+  <div class="week-nav" id="weekNav"></div>
+
+  <div class="main">
+    <div class="task-panel">
+      <div class="plan-section">
+        <div class="plan-header">
+          <h3>🎯 AI 智能规划</h3>
+        </div>
+        <div class="plan-input-row">
+          <textarea id="planGoalInput" placeholder="描述你的目标，例如：学习 Python 爬虫、准备下周的演讲..." rows="2"></textarea>
+          <div class="plan-btn-col">
+            <button class="btn btn-primary" id="planGenerateBtn">生成计划</button>
+            <button class="btn" id="planHistoryBtn" title="历史记录">历史</button>
+          </div>
+        </div>
+        <div class="plan-history-panel" id="planHistoryPanel" style="display:none;">
+          <div class="plan-history-header">
+            <span>历史记录</span>
+            <button class="btn btn-icon btn-sm" id="planHistoryCloseBtn">✕</button>
+          </div>
+          <div class="plan-history-list" id="planHistoryList"></div>
+        </div>
+        <div class="plan-note" id="planNote" style="display:none;"></div>
+        <div class="plan-preview" id="planPreview"></div>
+        <div class="plan-actions" id="planActions" style="display:none;">
+          <button class="btn" id="planCancelBtn">取消</button>
+          <button class="btn btn-primary" id="planConfirmBtn">确认添加</button>
+        </div>
+      </div>
+
+      <div class="panel-header">
+        <span class="panel-title" id="taskPanelTitle"></span>
+      </div>
+      <div class="add-task">
+        <select id="prioritySelect">
+          <option value="medium">中</option>
+          <option value="high">高</option>
+          <option value="low">低</option>
+        </select>
+        <input type="text" id="taskInput" placeholder="添加新任务...">
+        <button class="btn btn-primary" id="addTaskBtn">+ 添加</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+      <div class="empty" id="emptyState" style="display:none;">
+        <div class="empty-icon">📝</div>
+        <p>还没有任务，添加一个吧</p>
+      </div>
+    </div>
+
+    <div class="summary-panel">
+      <div class="summary-card">
+        <h3>📊 本周总结</h3>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">总任务</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statCompleted" style="color: var(--success);">0</div>
+            <div class="stat-label">已完成</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statPending" style="color: var(--danger);">0</div>
+            <div class="stat-label">未完成</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statRate">0%</div>
+            <div class="stat-label">完成率</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:13px; font-weight:600;">效率评分</span>
+          <span style="font-size:18px; font-weight:700; color:var(--primary);" id="scoreValue">— / 100</span>
+        </div>
+        <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+
+        <div class="ai-section" id="aiSection" style="display:none;">
+          <h4>🤖 AI 分析</h4>
+          <p class="ai-text" id="aiAnalysis"></p>
+        </div>
+        <div class="ai-section" id="suggestionSection" style="display:none;">
+          <h4>💡 下周建议</h4>
+          <p class="ai-text" id="aiSuggestions"></p>
+        </div>
+        <button class="btn btn-primary" id="generateBtn" style="width:100%; margin-top:16px;">🤖 生成 AI 总结</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ 设置</h3>
+        <button class="btn btn-icon" id="closeSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <h4>AI 配置</h4>
+          <label>API Base URL</label>
+          <input type="text" id="aiBaseUrl" placeholder="https://api.openai.com/v1">
+          <label>模型名称</label>
+          <input type="text" id="aiModel" placeholder="gpt-4o-mini">
+          <label>API Key</label>
+          <input type="password" id="aiApiKey" placeholder="sk-...">
+          <div class="setting-actions">
+            <button class="btn" id="testConnection">测试连接</button>
+            <button class="btn btn-primary" id="saveSettings">保存</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <h4>数据管理</h4>
+          <div class="setting-actions">
+            <button class="btn" id="exportJson">导出 JSON</button>
+            <button class="btn" id="importJson">导入 JSON</button>
+            <button class="btn" id="exportCsv">导出 CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json" style="display:none;">
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

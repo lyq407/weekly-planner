@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周历任务管理 - 界面原型</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #1E293B;
+  --text2: #64748B;
+  --primary: #4F46E5;
+  --primary-light: #EEF2FF;
+  --success: #10B981;
+  --danger: #EF4444;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* Header */
+.header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header h1 { font-size: 20px; font-weight: 600; }
+.header .week-info { font-size: 14px; color: var(--text2); }
+.header-right { display: flex; gap: 8px; }
+.btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 13px; color: var(--text); transition: all 0.15s; }
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
+.btn-primary:hover { background: #4338CA; }
+.btn-icon { width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+
+/* Week Nav */
+.week-nav { display: flex; gap: 8px; padding: 16px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.day-card { flex: 1; text-align: center; padding: 12px 8px; border-radius: var(--radius); cursor: pointer; transition: all 0.15s; border: 2px solid transparent; }
+.day-card:hover { background: var(--primary-light); }
+.day-card.active { border-color: var(--primary); background: var(--primary-light); }
+.day-card .day-name { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.day-card .day-date { font-size: 18px; font-weight: 600; }
+.day-card .day-month { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.day-card .day-tasks { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.day-card.today .day-date { color: var(--primary); }
+.day-card.has-tasks .day-tasks { color: var(--success); }
+
+/* Main Layout */
+.main { display: flex; gap: 24px; padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+/* Task Panel */
+.task-panel { flex: 1; min-width: 0; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.panel-title { font-size: 16px; font-weight: 600; }
+.add-task { display: flex; gap: 8px; margin-bottom: 16px; }
+.add-task input { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; outline: none; }
+.add-task input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); transition: all 0.15s; }
+.task-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.task-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.task-check:hover { border-color: var(--primary); }
+.task-check.done { background: var(--success); border-color: var(--success); color: white; font-size: 12px; }
+.task-title { flex: 1; font-size: 14px; }
+.task-item.completed .task-title { text-decoration: line-through; color: var(--text2); }
+.task-delete { color: var(--text2); cursor: pointer; font-size: 14px; padding: 4px; opacity: 0; transition: opacity 0.15s; }
+.task-item:hover .task-delete { opacity: 1; }
+.task-delete:hover { color: var(--danger); }
+
+/* Summary Panel */
+.summary-panel { width: 360px; flex-shrink: 0; }
+.summary-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.summary-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.stat-item { background: var(--bg); padding: 12px; border-radius: 8px; text-align: center; }
+.stat-value { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.score-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.score-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--success)); }
+.ai-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.ai-section h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text2); }
+.ai-text { font-size: 13px; line-height: 1.6; color: var(--text); }
+
+/* Empty state */
+.empty { text-align: center; padding: 48px 24px; color: var(--text2); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+/* Nav arrows */
+.nav-arrows { display: flex; gap: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>📋 周历任务管理</h1>
+    <span class="week-info">2026年 · 第19周</span>
+  </div>
+  <div class="header-right">
+    <div class="nav-arrows">
+      <button class="btn btn-icon">◀</button>
+      <button class="btn">本周</button>
+      <button class="btn btn-icon">▶</button>
+    </div>
+    <button class="btn">⚙️ 设置</button>
+    <button class="btn">🌙</button>
+  </div>
+</div>
+
+<div class="week-nav">
+  <div class="day-card">
+    <div class="day-name">周一</div>
+    <div class="day-date">04</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks">2项任务</div>
+  </div>
+  <div class="day-card">
+    <div class="day-name">周二</div>
+    <div class="day-date">05</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks">3项任务</div>
+  </div>
+  <div class="day-card">
+    <div class="day-name">周三</div>
+    <div class="day-date">06</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks">1项任务</div>
+  </div>
+  <div class="day-card active today">
+    <div class="day-name">周四 · 今天</div>
+    <div class="day-date">07</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks">4项任务</div>
+  </div>
+  <div class="day-card">
+    <div class="day-name">周五</div>
+    <div class="day-date">08</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks"></div>
+  </div>
+  <div class="day-card">
+    <div class="day-name">周六</div>
+    <div class="day-date">09</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks"></div>
+  </div>
+  <div class="day-card">
+    <div class="day-name">周日</div>
+    <div class="day-date">10</div>
+    <div class="day-month">5月</div>
+    <div class="day-tasks"></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="task-panel">
+    <div class="panel-header">
+      <span class="panel-title">5月7日 · 周四 任务列表</span>
+    </div>
+    <div class="add-task">
+      <input type="text" placeholder="添加新任务..." value="">
+      <button class="btn btn-primary">+ 添加</button>
+    </div>
+    <div class="task-list">
+      <div class="task-item completed">
+        <div class="task-check done">✓</div>
+        <span class="task-title">完成项目方案设计文档</span>
+        <span class="task-delete">✕</span>
+      </div>
+      <div class="task-item completed">
+        <div class="task-check done">✓</div>
+        <span class="task-title">参加团队周会</span>
+        <span class="task-delete">✕</span>
+      </div>
+      <div class="task-item">
+        <div class="task-check"></div>
+        <span class="task-title">Review 前端代码 PR</span>
+        <span class="task-delete">✕</span>
+      </div>
+      <div class="task-item">
+        <div class="task-check"></div>
+        <span class="task-title">整理本周数据报告</span>
+        <span class="task-delete">✕</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-panel">
+    <div class="summary-card">
+      <h3>📊 本周总结</h3>
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-value">10</div>
+          <div class="stat-label">总任务</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color: var(--success);">6</div>
+          <div class="stat-label">已完成</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color: var(--danger);">4</div>
+          <div class="stat-label">未完成</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">60%</div>
+          <div class="stat-label">完成率</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span style="font-size:13px; font-weight:600;">效率评分</span>
+        <span style="font-size:18px; font-weight:700; color:var(--primary);">72 / 100</span>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:72%"></div></div>
+
+      <div class="ai-section">
+        <h4>🤖 AI 分析</h4>
+        <p class="ai-text">本周任务完成率60%，存在以下问题：</p>
+        <p class="ai-text">• 周四、周五任务集中堆积，存在拖延倾向<br>• 2项任务连续3天未完成，建议拆解为更小步骤<br>• 前半周效率明显高于后半周</p>
+      </div>
+      <div class="ai-section">
+        <h4>💡 下周建议</h4>
+        <p class="ai-text">1. 将复杂任务拆解为2-3个子任务<br>2. 每日任务控制在3项以内<br>3. 重要任务优先安排在周一至周三<br>4. 设置每日提醒，避免任务堆积</p>
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-top:16px;">🤖 生成 AI 总结</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Rust / Tauri build artifacts
+src-tauri/target/
+
+# Database files
+*.db
+*.db-journal
+*.db-wal
+
+# Claude Code session files
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Node (if any)
+node_modules/
